@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CafeManager - Super Admin</title>
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: hsl(30, 25%, 97%);
+        --fg: hsl(25, 30%, 12%);
+        --card: hsl(30, 20%, 99%);
+        --primary: hsl(25, 75%, 47%);
+        --secondary: hsl(30, 30%, 92%);
+        --border: hsl(30, 20%, 88%);
+        --muted: hsl(25, 10%, 45%);
+        --success: hsl(145, 63%, 42%);
+        --danger: hsl(0, 84%, 60%);
+        --radius: 20px;
+
+        --font-display: "Playfair Display", serif;
+        --font-body: "DM Sans", sans-serif;
+      }
+
+      body {
+        background: var(--bg);
+        font-family: var(--font-body);
+        color: var(--fg);
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+
+      .sidebar {
+        width: 260px;
+        background: white;
+        border-right: 1px solid var(--border);
+        padding: 30px 20px;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+      }
+
+      .logo {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 50px;
+      }
+
+      .menu {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .menu a {
+        text-decoration: none;
+        color: var(--muted);
+        padding: 14px 18px;
+        border-radius: 14px;
+        transition: 0.3s;
+        font-weight: 500;
+      }
+
+      .menu a:hover,
+      .menu a.active {
+        background: rgba(193, 96, 30, 0.1);
+        color: var(--primary);
+      }
+
+      /* MAIN */
+
+      .main {
+        flex: 1;
+        margin-left: 260px;
+        padding: 30px;
+      }
+
+      /* TOPBAR */
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+      }
+
+      .topbar h1 {
+        font-size: 42px;
+        font-family: var(--font-display);
+        margin-bottom: 8px;
+      }
+
+      .topbar p {
+        color: var(--muted);
+      }
+
+      .create-btn {
+        border: none;
+        background: var(--primary);
+        color: white;
+        padding: 14px 24px;
+        border-radius: 16px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.3s;
+      }
+
+      .create-btn:hover {
+        transform: translateY(-2px);
+      }
+
+      /* STATS */
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+      }
+
+      .stat-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      }
+
+      .stat-card h3 {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .stat-card .value {
+        font-size: 34px;
+        font-family: var(--font-display);
+        font-weight: 700;
+      }
+
+      /* TABLE */
+
+      .table-container {
+        background: white;
+        border-radius: 28px;
+        border: 1px solid var(--border);
+        padding: 25px;
+        overflow: auto;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      }
+
+      .table-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+      }
+
+      .table-top h2 {
+        font-size: 30px;
+        font-family: var(--font-display);
+      }
+
+      .search {
+        padding: 14px 18px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        width: 280px;
+        outline: none;
+        font-size: 14px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+      }
+
+      th {
+        text-align: left;
+        padding: 18px 16px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      td {
+        padding: 18px 16px;
+        border-bottom: 1px solid var(--border);
+        font-size: 15px;
+      }
+
+      tr:hover {
+        background: rgba(0, 0, 0, 0.02);
+      }
+
+      .badge {
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        display: inline-block;
+      }
+
+      .active {
+        background: rgba(0, 128, 0, 0.1);
+        color: var(--success);
+      }
+
+      .pending {
+        background: rgba(255, 165, 0, 0.1);
+        color: orange;
+      }
+
+      .action-btn {
+        border: none;
+        background: rgba(193, 96, 30, 0.1);
+        color: var(--primary);
+        padding: 10px 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      /* MODAL */
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+
+      .modal-content {
+        width: 420px;
+        background: white;
+        border-radius: 28px;
+        padding: 30px;
+        animation: popup 0.3s ease;
+      }
+
+      @keyframes popup {
+        from {
+          transform: scale(0.8);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .modal-content h2 {
+        font-family: var(--font-display);
+        margin-bottom: 25px;
+        font-size: 32px;
+      }
+
+      .form-group {
+        margin-bottom: 18px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        outline: none;
+        font-size: 15px;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 25px;
+      }
+
+      .cancel-btn {
+        border: none;
+        background: var(--secondary);
+        padding: 12px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+
+      .save-btn {
+        border: none;
+        background: var(--primary);
+        color: white;
+        padding: 12px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+
+      /* MOBILE */
+
+      @media (max-width: 1100px) {
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (max-width: 768px) {
+        body {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          position: relative;
+          height: auto;
+        }
+
+        .main {
+          margin-left: 0;
+          padding: 20px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .stats {
+          grid-template-columns: 1fr;
+        }
+
+        .table-top {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .search {
+          width: 100%;
+        }
+
+        .modal-content {
+          width: 90%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+      <div class="logo">CaféManager</div>
+
+      <div class="menu">
+        <a href="#" class="active">Dashboard</a>
+        <a href="#">Clients</a>
+        <a href="#">Subscriptions</a>
+        <a href="#">Revenue</a>
+        <a href="#">Settings</a>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+
+    <div class="main">
+      <!-- TOPBAR -->
+
+      <div class="topbar">
+        <div>
+          <h1>Super Admin</h1>
+          <p>Manage all interested clients for your project</p>
+        </div>
+
+        <button class="create-btn" onclick="openModal()">
+          + Create Credentials
+        </button>
+      </div>
+
+      <!-- STATS -->
+
+      <div class="stats">
+        <div class="stat-card">
+          <h3>Total Clients</h3>
+          <div class="value" id="totalClients">0</div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Active Clients</h3>
+          <div class="value">18</div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Pending Clients</h3>
+          <div class="value">6</div>
+        </div>
+
+        <div class="stat-card">
+          <h3>Monthly Revenue</h3>
+          <div class="value">₹52K</div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+
+      <div class="table-container">
+        <div class="table-top">
+          <h2>Interested Clients</h2>
+
+          <input
+            type="text"
+            placeholder="Search client..."
+            class="search"
+            id="searchInput"
+          />
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Cafe Name</th>
+              <th>Email</th>
+              <th>Plan</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MODAL -->
+
+    <div class="modal" id="modal">
+      <div class="modal-content">
+        <h2>Create Credentials</h2>
+
+        <div class="form-group">
+          <label>Cafe Name</label>
+          <input type="text" id="fullName" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" />
+        </div>
+        <div class="form-group">
+          <label>phone</label>
+          <input type="text" id="phone" />
+        </div>
+        <div class="form-group">
+          <label>tableCount</label>
+          <input type="number" id="tableCount" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="password" />
+        </div>
+
+        <div class="modal-actions">
+          <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+
+          <button class="save-btn" onclick="saveCredentials()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =========================================
+      // FETCH CLIENTS FROM BACKEND API
+      // =========================================
+
+      async function fetchClients() {
+        try {
+          // YOUR BACKEND API
+          const response = await fetch(
+            "http://localhost:8080/auth/client/leads"
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to fetch clients");
+          }
+
+          const clients = await response.json();
+
+          renderTable(clients);
+        } catch (error) {
+          console.log("Error:", error);
+        }
+      }
+
+      // =========================================
+      // RENDER TABLE
+      // =========================================
+
+      function renderTable(data) {
+        const tableBody = document.getElementById("tableBody");
+
+        tableBody.innerHTML = "";
+
+        document.getElementById("totalClients").innerText = data.length;
+
+        data.forEach((client) => {
+          const row = document.createElement("tr");
+
+          row.innerHTML = `
+
+    <td>${client.name}</td>
+
+    <td>${client.cafeName}</td>
+
+    <td>${client.email}</td>
+    <td>${client.plan}</td>
+
+    <td>${client.number}</td>
+
+    <td>
+      <span class="badge ${client.status === "Active" ? "active" : "pending"}">
+
+        ${client.status}
+
+      </span>
+    </td>
+
+    <td>
+      <button 
+        class="action-btn"
+        onclick="openModal('${client.email}')">
+
+        Create Login
+
+      </button>
+    </td>
+
+  `;
+
+          tableBody.appendChild(row);
+        });
+      }
+
+      // =========================================
+      // SEARCH CLIENT
+      // =========================================
+
+      document
+        .getElementById("searchInput")
+        .addEventListener("keyup", async function () {
+          const value = this.value.toLowerCase();
+
+          const response = await fetch("http://localhost:8080/api/clients");
+
+          const clients = await response.json();
+
+          const filtered = clients.filter(
+            (client) =>
+              client.name.toLowerCase().includes(value) ||
+              client.cafeName.toLowerCase().includes(value)
+          );
+
+          renderTable(filtered);
+        });
+
+      // =========================================
+      // MODAL
+      // =========================================
+
+      function openModal(email = "") {
+        document.getElementById("modal").style.display = "flex";
+
+        document.getElementById("email").value = email;
+      }
+
+      function closeModal() {
+        document.getElementById("modal").style.display = "none";
+      }
+
+      // =========================================
+      // SAVE CREDENTIALS API
+      // =========================================
+
+      async function saveCredentials() {
+        const email = document.getElementById("email").value;
+        const phone = document.getElementById("phone").value;
+        const tableCount = document.getElementById("tableCount").value;
+        const fullName = document.getElementById("fullName").value;
+        const password = document.getElementById("password").value;
+
+        const payload = {
+          email,
+          password,
+          phone,
+          tableCount,
+          fullName,
+        };
+
+        try {
+          const response = await fetch("http://localhost:8080/auth/signup", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to create credentials");
+          }
+
+          alert("Credentials Created Successfully");
+
+          closeModal();
+        } catch (error) {
+          console.log(error);
+
+          alert("Something went wrong");
+        }
+      }
+
+      // =========================================
+      // INITIAL API CALL
+      // =========================================
+
+      fetchClients();
+    </script>
+  </body>
+</html>
